@@ -24,7 +24,12 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
   const [incidents, standards] = await Promise.all([incidentsOf(person.id), allStandards()]);
 
   return (
-    <Page title={person.name} intro={person.job_title} before={<Avatar name={person.name} large />}>
+    <Page
+      title={person.name}
+      intro={person.job_title}
+      before={<Avatar name={person.name} large />}
+      manager={{ name: user.name, jobTitle: user.job_title }}
+    >
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <section className="card order-last lg:order-none">
           <h2 className="mb-6">The year so far</h2>

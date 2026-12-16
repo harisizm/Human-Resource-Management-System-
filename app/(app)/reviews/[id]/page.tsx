@@ -35,9 +35,10 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
   return (
     <Page
       title={review.employee}
-      intro={`${review.job_title}, reviewed by ${review.manager}`}
+      intro={review.job_title}
       before={<Avatar name={review.employee} large />}
       action={<StatusBadge status={review.status} />}
+      manager={{ name: review.manager, jobTitle: review.manager_title }}
     >
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-5">

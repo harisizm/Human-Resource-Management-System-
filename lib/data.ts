@@ -6,7 +6,7 @@ import type { Cycle, Incident, Rating, ReviewDetail, ReviewRow, Standard, User }
 // does not count as evidence for this year's scores.
 const REVIEW_COLUMNS = `
   r.id, r.cycle_id, r.employee_id, e.name as employee, e.job_title, e.department,
-  r.manager_id, m.name as manager, r.status,
+  r.manager_id, m.name as manager, m.job_title as manager_title, r.status,
   array(select score from ratings where review_id = r.id order by standard_id) as scores,
   (select count(*)::int from incidents i
     where i.employee_id = r.employee_id and i.happened_on between c.starts_on and c.ends_on) as incident_count`;
@@ -95,6 +95,14 @@ export function allPeople() {
      from users u left join users m on m.id = u.manager_id
      order by case u.role when 'hr' then 1 when 'manager' then 2 else 3 end, u.name`,
   );
+}
+
+export async function lineManagerOf(employeeId: number) {
+  const [manager] = await query<Pick<User, "name" | "job_title">>(
+    "select m.name, m.job_title from users e join users m on m.id = e.manager_id where e.id = $1",
+    [employeeId],
+  );
+  return manager;
 }
 
 export async function teamMember(employeeId: number, managerId: number) {

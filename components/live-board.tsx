@@ -17,6 +17,7 @@ type Person = {
   job_title: string;
   manager_id: number;
   manager: string;
+  manager_title: string;
   incident_count: number;
   locked: boolean;
   scores: Record<number, number>;
@@ -39,7 +40,7 @@ export function LiveBoard({ people, standards, startWith }: Props) {
 
   const person = people.find(({ id }) => id === selectedId) ?? people[0];
   const team = people.filter(({ manager_id }) => manager_id === person.manager_id);
-  const managers = [...new Map(people.map(({ manager_id, manager }) => [manager_id, manager]))];
+  const managers = [...new Map(people.map((member) => [member.manager_id, member])).values()];
 
   const before = average(team.flatMap(({ scores }) => Object.values(scores)));
   const liveScores = team.flatMap((member) => Object.values(scoresOf(member)));
@@ -59,8 +60,8 @@ export function LiveBoard({ people, standards, startWith }: Props) {
 
   return (
     <>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Team">
-        {managers.map(([id, name]) => (
+      <div className="grid gap-3 sm:grid-cols-3" role="group" aria-label="Line manager">
+        {managers.map(({ manager_id: id, manager, manager_title }) => (
           <button
             key={id}
             type="button"
@@ -69,11 +70,16 @@ export function LiveBoard({ people, standards, startWith }: Props) {
               const members = people.filter(({ manager_id }) => manager_id === id);
               setSelectedId((members.find(({ locked }) => !locked) ?? members[0]).id);
             }}
-            className={`min-h-11 rounded-xl px-4 font-bold transition duration-200 active:scale-95 ${
+            className={`relative flex items-center gap-3 rounded-2xl p-3 text-left transition duration-200 active:scale-[0.98] ${
               id === person.manager_id ? "bg-brand text-white" : "bg-white hover:bg-mint"
             }`}
           >
-            {name}
+            <Avatar name={manager} />
+            <span className="min-w-0">
+              <span className={`block text-xs font-bold ${id === person.manager_id ? "text-lime" : "text-leaf"}`}>Line manager</span>
+              <span className="block truncate font-bold">{manager}</span>
+              <span className={`block truncate text-sm ${id === person.manager_id ? "text-white/80" : "text-muted"}`}>{manager_title}</span>
+            </span>
           </button>
         ))}
       </div>
@@ -103,6 +109,7 @@ export function LiveBoard({ people, standards, startWith }: Props) {
             </span>
             {flags.length === 0 ? "Looks balanced" : `${flags.length} ${flags.length === 1 ? "flag" : "flags"}`}
           </p>
+          <h2 className="text-lg">Reports to {person.manager}</h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" role="group" aria-label="Person">
             {team.map((member) => {
               const value = average(Object.values(scoresOf(member)));

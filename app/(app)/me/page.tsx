@@ -1,17 +1,27 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { Avatar } from "@/components/avatar";
 import { CountUp, Page, Timeline } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
 import { average } from "@/lib/bias";
-import { finalisedReviewsOf, incidentsOf } from "@/lib/data";
+import { finalisedReviewsOf, incidentsOf, lineManagerOf } from "@/lib/data";
 
 export default async function MyYearPage() {
   const user = await requireRole("employee");
-  const [reviews, incidents] = await Promise.all([finalisedReviewsOf(user.id), incidentsOf(user.id)]);
+  const [reviews, incidents, manager] = await Promise.all([
+    finalisedReviewsOf(user.id),
+    incidentsOf(user.id),
+    lineManagerOf(user.id),
+  ]);
   const good = incidents.filter((incident) => incident.kind === "positive").length;
 
   return (
-    <Page title={`Hello, ${user.name.split(" ")[0]}`} intro="This is what your manager has recorded about your work.">
+    <Page
+      title={`Hello, ${user.name.split(" ")[0]}`}
+      intro="This is what your manager has recorded about your work."
+      before={<Avatar name={user.name} large />}
+      manager={manager && { name: manager.name, jobTitle: manager.job_title }}
+    >
       {reviews.map((review) => (
         <Link
           key={review.id}

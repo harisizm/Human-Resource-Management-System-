@@ -1,13 +1,33 @@
 import { CircleCheck, Clock3, PencilLine, ThumbsDown, ThumbsUp } from "lucide-react";
 import { average, distribution } from "@/lib/bias";
 import type { Incident, ReviewStatus } from "@/lib/types";
+import { Avatar } from "./avatar";
 
-type PageProps = { title: string; intro?: string; before?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode };
+type PageProps = {
+  title: string;
+  intro?: string;
+  before?: React.ReactNode;
+  action?: React.ReactNode;
+  // On a page about one person, the manager they report to.
+  manager?: { name: string; jobTitle: string };
+  children: React.ReactNode;
+};
 
-export function Page({ title, intro, before, action, children }: PageProps) {
+export function Page({ title, intro, before, action, manager, children }: PageProps) {
   return (
     <div className="page space-y-5">
-      <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+      {manager && (
+        <div className="mb-0 flex items-center gap-3">
+          <Avatar name={manager.name} />
+          <div>
+            <p className="text-xs font-bold text-leaf">Line manager</p>
+            <p className="font-bold">
+              {manager.name} <span className="font-normal text-muted">{manager.jobTitle}</span>
+            </p>
+          </div>
+        </div>
+      )}
+      <div className={`mb-7 flex flex-wrap items-center justify-between gap-4 ${manager ? "reports-to" : ""}`}>
         <div className="flex min-w-0 items-center gap-4">
           {before}
           <div className="min-w-0">

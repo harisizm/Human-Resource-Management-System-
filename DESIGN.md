@@ -6,6 +6,9 @@ biased manager shows up as a single pile. Keep the screens around it quiet.
 - **Colour:** dark green for structure, lime for the main thing to notice, pale
   green behind white panels. The five score colours run from red (1) to green (5)
   and are only used for scores. All of them are in `app/globals.css`.
+- **Hierarchy:** wherever people are listed, the line manager is a dark row on top and
+  their people hang below it on connector lines (`tree`). A page about one person
+  shows their line manager above the name.
 - **Type:** Bricolage Grotesque for headings and large numbers, Figtree for the rest.
 - **Buttons:** `btn` for the main action, `btn-soft` for others, `btn-lime` on
   dark green. One main action per panel.

@@ -57,6 +57,57 @@
 }
 
 @layer components {
+  /* People under their line manager. Each item draws its own bend, and every
+     item but the last carries the line on to the next person. */
+  .tree {
+    padding: 0.5rem 0.5rem 0.75rem;
+  }
+  .tree > li {
+    position: relative;
+    padding-left: 3rem;
+  }
+  .tree > li::before,
+  .tree > li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 1.8rem;
+    top: 0;
+    border-left: 2px solid var(--color-line);
+  }
+  .tree > li::before {
+    height: 2.05rem;
+    width: 1.1rem;
+    border-bottom: 2px solid var(--color-line);
+    border-bottom-left-radius: 0.75rem;
+  }
+  .tree > li:not(:last-child)::after {
+    bottom: 0;
+  }
+  .tree > li:first-child::before,
+  .tree > li:first-child::after {
+    top: -0.5rem;
+  }
+  .tree > li:first-child::before {
+    height: 2.55rem;
+  }
+
+  /* The same bend in a page heading, from the manager down to the person. */
+  .reports-to {
+    position: relative;
+    padding: 1rem 0 0 3rem;
+  }
+  .reports-to::before {
+    content: "";
+    position: absolute;
+    left: 1.3rem;
+    top: 0.25rem;
+    height: 2.9rem;
+    width: 1.2rem;
+    border-left: 2px solid #b9cdbf;
+    border-bottom: 2px solid #b9cdbf;
+    border-bottom-left-radius: 0.75rem;
+  }
+
   .card {
     @apply rounded-[1.25rem] bg-white p-5 sm:p-6;
   }

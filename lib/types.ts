@@ -46,6 +46,7 @@ export type ReviewRow = {
   department: string;
   manager_id: number;
   manager: string;
+  manager_title: string;
   status: ReviewStatus;
   scores: number[];
   incident_count: number;

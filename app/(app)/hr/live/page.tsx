@@ -18,12 +18,13 @@ export default async function LivePage({ searchParams }: { searchParams: Promise
   }
 
   const [ratings, standards, { review }] = await Promise.all([sentRatings(cycle.id), allStandards(), searchParams]);
-  const people = reviews.map(({ id, employee, job_title, manager_id, manager, status, incident_count }) => ({
+  const people = reviews.map(({ id, employee, job_title, manager_id, manager, manager_title, status, incident_count }) => ({
     id,
     employee,
     job_title,
     manager_id,
     manager,
+    manager_title,
     incident_count,
     locked: status === "finalised",
     scores: Object.fromEntries(

@@ -3,6 +3,7 @@ import { addPerson } from "@/app/actions";
 import { ActionForm } from "@/components/action-form";
 import { Avatar } from "@/components/avatar";
 import { Dialog } from "@/components/dialog";
+import { ManagerRow } from "@/components/hierarchy";
 import { Page } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
 import { allPeople } from "@/lib/data";
@@ -61,25 +62,21 @@ export default async function PeoplePage() {
       }
     >
       <section className="grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {managers.map((manager) => (
-          <article key={manager.id} className="rounded-3xl bg-white p-2">
-            <div className="flex items-center gap-4 rounded-2xl bg-brand p-4 text-white">
-              <Avatar name={manager.name} />
-              <div>
-                <h2 className="text-lg">{manager.name}</h2>
-                <p className="text-sm text-white/80">{manager.job_title}</p>
-              </div>
-            </div>
-            <ul className="space-y-3 p-4">
-              {people.filter((person) => person.manager_id === manager.id).map((person) => (
-                <PersonRow key={person.id} name={person.name} jobTitle={person.job_title} />
-              ))}
-            </ul>
-          </article>
-        ))}
+        {managers.map((manager) => {
+          const team = people.filter((person) => person.manager_id === manager.id);
+          return (
+            <article key={manager.id} className="rounded-3xl bg-white p-2">
+              <ManagerRow name={manager.name} jobTitle={manager.job_title} people={team.length} />
+              <ul className="tree">
+                {team.map((person) => <PersonRow key={person.id} name={person.name} jobTitle={person.job_title} />)}
+              </ul>
+            </article>
+          );
+        })}
         <article className="card">
-          <h2 className="mb-4 text-lg">Human Resources</h2>
-          <ul className="space-y-3">
+          <h2 className="text-lg">Human Resources</h2>
+          <p className="mb-2 text-sm text-muted">Supports every team</p>
+          <ul>
             {hr.map((person) => <PersonRow key={person.id} name={person.name} jobTitle={person.job_title} />)}
           </ul>
         </article>
@@ -90,7 +87,7 @@ export default async function PeoplePage() {
 
 function PersonRow({ name, jobTitle }: { name: string; jobTitle: string }) {
   return (
-    <li className="flex items-center gap-3">
+    <li className="flex items-center gap-3 py-2">
       <Avatar name={name} />
       <div>
         <p className="font-bold">{name}</p>

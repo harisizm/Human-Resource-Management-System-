@@ -1,9 +1,10 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { Flags } from "@/components/flags";
 import { AverageBars, HighAndLow } from "@/components/graphs";
-import { CountUp, Page, ProgressBar, Score, ScoreDots, StatusBadge } from "@/components/ui";
+import { ManagerRow } from "@/components/hierarchy";
+import { CountUp, Page, ProgressBar, scoreColour, ScoreDots } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
 import { average, findFlags } from "@/lib/bias";
 import { currentCycle, cycleReviews, sentRatings } from "@/lib/data";
@@ -23,12 +24,11 @@ export default async function HrOverview() {
   const [reviews, ratings] = await Promise.all([cycleReviews(cycle.id), sentRatings(cycle.id)]);
   const sentReviews = reviews.filter((review) => review.status !== "draft");
   const waiting = reviews.filter((review) => review.status === "submitted");
-  const others = reviews.filter((review) => review.status !== "submitted");
-  const final = others.filter((review) => review.status === "finalised").length;
+  const final = reviews.filter((review) => review.status === "finalised").length;
   const parts = [
     { label: "final", value: final, colour: "bg-leaf" },
     { label: "waiting for you", value: waiting.length, colour: "bg-lime" },
-    { label: "with managers", value: others.length - final, colour: "bg-line" },
+    { label: "with managers", value: reviews.length - waiting.length - final, colour: "bg-line" },
   ];
 
   const teams = new Map<number, ReviewRow[]>();
@@ -70,20 +70,30 @@ export default async function HrOverview() {
         </ul>
       </section>
 
-      <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-3" aria-label="How each manager scores">
+      {/* Each column is one team: the manager, then their people, then how the manager scores.
+          The subgrid keeps those three parts level across the columns. */}
+      <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-3" aria-label="Teams">
         {[...teams.values()].map((team) => {
           const sent = team.filter((review) => review.status !== "draft");
+          const flags = findFlags(sent);
           return (
-            <article key={team[0].manager_id} className="card space-y-4">
-              <div className="flex items-center gap-3">
-                <Avatar name={team[0].manager} />
-                <div>
-                  <h2 className="text-lg">{team[0].manager}</h2>
-                  <p className="text-sm text-muted">{sent.length} of {team.length} reviews sent</p>
-                </div>
+            <article key={team[0].manager_id} className="row-span-3 grid grid-rows-subgrid gap-y-0 rounded-3xl bg-white p-2">
+              <ManagerRow name={team[0].manager} jobTitle={team[0].manager_title} people={team.length}>
+                {flags.length > 0 && (
+                  <span className="flex items-center gap-1 rounded-full bg-warn-soft px-2.5 py-1 text-sm font-bold text-warn">
+                    <TriangleAlert size={15} aria-hidden="true" />
+                    {flags.length}
+                    <span className="sr-only">{flags.length === 1 ? "flag" : "flags"}</span>
+                  </span>
+                )}
+              </ManagerRow>
+              <ul className="tree">
+                {team.map((review) => <PersonRow key={review.id} review={review} />)}
+              </ul>
+              <div className="space-y-4 px-4 pt-3 pb-4">
+                <ScoreDots scores={sent.flatMap((review) => review.scores)} />
+                {sent.length > 0 && <Flags flags={flags} />}
               </div>
-              <ScoreDots scores={sent.flatMap((review) => review.scores)} />
-              {sent.length > 0 && <Flags flags={findFlags(sent)} />}
             </article>
           );
         })}
@@ -96,38 +106,42 @@ export default async function HrOverview() {
           <HighAndLow reviews={sentReviews} />
         </div>
       )}
-
-      {waiting.length > 0 && <ReviewList title="Waiting for you" reviews={waiting} />}
-      {others.length > 0 && <ReviewList title="Everyone else" reviews={others} />}
     </Page>
   );
 }
 
-function ReviewList({ title, reviews }: { title: string; reviews: ReviewRow[] }) {
+// The dots use the same colours as the progress bar at the top of the page.
+const PROGRESS = {
+  draft: { label: "With manager", colour: "bg-line" },
+  submitted: { label: "Waiting for you", colour: "bg-lime" },
+  finalised: { label: "Final", colour: "bg-leaf" },
+};
+
+function PersonRow({ review }: { review: ReviewRow }) {
+  const { label, colour } = PROGRESS[review.status];
+  const score = average(review.scores);
   return (
-    <section className="card">
-      <h2 className="mb-2">{title}</h2>
-      <ul>
-        {reviews.map((review) => (
-          <li key={review.id}>
-            <Link
-              href={`/reviews/${review.id}`}
-              className="group -mx-3 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl px-3 py-2.5 transition-colors hover:bg-paper"
-            >
-              <Avatar name={review.employee} />
-              <span className="min-w-40 flex-1">
-                <span className="block font-bold">{review.employee}</span>
-                <span className="block text-sm text-muted">{review.job_title}</span>
-              </span>
-              {/* A draft is the manager's own working copy until it is sent. */}
-              {review.status === "draft" ? <StatusBadge status="draft" /> : <Score scores={review.scores} />}
-              <span className="grid size-10 place-items-center rounded-xl bg-mint text-brand transition group-hover:bg-lime">
-                <ArrowRight size={18} aria-hidden="true" />
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <li>
+      <Link
+        href={`/reviews/${review.id}`}
+        className="flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-paper"
+      >
+        <Avatar name={review.employee} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-bold">{review.employee}</span>
+          <span className="flex items-center gap-1.5 text-sm text-muted">
+            <span aria-hidden="true" className={`size-2.5 rounded-full ${colour}`} />
+            {label}
+          </span>
+        </span>
+        {/* A draft is the manager's own working copy until it is sent. */}
+        {review.status !== "draft" && (
+          <span className="flex items-center gap-2 font-display text-xl font-bold tabular-nums">
+            <span aria-hidden="true" className="size-3 rounded-full" style={{ background: scoreColour(score) }} />
+            {score.toFixed(1)}
+          </span>
+        )}
+      </Link>
+    </li>
   );
 }

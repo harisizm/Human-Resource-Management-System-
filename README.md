@@ -1,7 +1,7 @@
 # HR-ish
 
 A performance review app for the Human Resource Management semester project
-(BS Software Engineering, 7th semester).
+(BS Software Engineering, 7th semester). Try it at https://hr-ish.vercel.app.
 
 ## The HR problem
 
