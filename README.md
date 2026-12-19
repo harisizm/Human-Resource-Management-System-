@@ -40,9 +40,9 @@ install a database.
 
 1. Run `npm install`.
 2. Copy `.env.example` to `.env.local` and fill in the two empty values.
-3. Run `npm run db` and leave that window open.
-4. In a second window, run `npm run seed` once, then `npm run dev`.
-5. Open http://localhost:3000 and click a role. No password is needed.
+3. Run `npm run dev`. It starts the local database, adds the demo data the first
+   time, and starts the app. Leave that window open.
+4. Open http://localhost:3000 and click a role. No password is needed.
 
 Every other demo person can sign in with their email and the `SEED_PASSWORD` you
 chose. The buttons use these accounts:
@@ -54,7 +54,7 @@ chose. The buttons use these accounts:
 | Employee | ali.raza@hrish.test |
 
 `npm run seed -- --reset` deletes everything and restores the demo data. Run it
-before a presentation. All people in the demo data are made up.
+in a second window, while the app is running, before a presentation. All people in the demo data are made up.
 
 ## Put it online with Vercel
 
